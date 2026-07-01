@@ -1,7 +1,3 @@
-// ═══════════════════════════════════════════
-// Render Detail Produk
-// ═══════════════════════════════════════════
-
 let detailQty = 1;
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Keranjang Belanja — GadgetZone</title>
+  <title>Detail Produk — GadgetZone</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/navbar.css">
-  <link rel="stylesheet" href="css/cart.css">
+  <link rel="stylesheet" href="css/detail.css">
+  <link rel="stylesheet" href="css/products.css">
 </head>
 <body>
 
@@ -23,7 +24,6 @@
   <div class="toast-container" id="toastContainer"></div>
   <div class="mobile-overlay" id="mobileOverlay"></div>
 
-  <!-- Navbar -->
   <nav class="navbar scrolled" id="navbar">
     <div class="navbar-container">
       <a href="index.html" class="navbar-logo">
@@ -54,14 +54,38 @@
 
   <main>
     <div class="container">
-      <div class="page-header">
-        <h1>Keranjang Belanja</h1>
-        <p id="cartSubtitle">Memuat...</p>
+      <!-- Breadcrumb -->
+      <nav class="detail-breadcrumb" id="detailBreadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="separator"><i class="fas fa-chevron-right"></i></span>
+        <span class="current">Memuat...</span>
+      </nav>
+
+      <!-- Detail Layout -->
+      <div class="detail-layout">
+        <!-- Gallery -->
+        <div class="detail-gallery">
+          <div class="detail-gallery__main" id="galleryMain">
+            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-muted);">
+              <i class="fas fa-spinner fa-spin fa-2x"></i>
+            </div>
+          </div>
+          <div class="detail-gallery__thumbs" id="galleryThumbs"></div>
+        </div>
+
+        <!-- Info -->
+        <div class="detail-info" id="detailInfo">
+          <div style="padding: 60px 0; text-align: center; color: var(--text-muted);">
+            <i class="fas fa-spinner fa-spin fa-2x"></i>
+          </div>
+        </div>
       </div>
 
-      <div id="cartContent">
-        <!-- Rendered by JS -->
-      </div>
+      <!-- Related Products -->
+      <section class="related-products">
+        <h2>Produk Serupa</h2>
+        <div class="product-grid" id="relatedGrid"></div>
+      </section>
     </div>
   </main>
 
@@ -97,7 +121,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy;2026 GadgetZone. All rights reserved.</p>
+      <p>&copy; 2024 GadgetZone. All rights reserved.</p>
     </div>
   </footer>
 
@@ -107,123 +131,15 @@
 
   <script src="js/data.js"></script>
   <script src="js/cart.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/detail.js"></script>
   <script>
-    function renderCartPage() {
-      const cart = getCart();
-      const content = document.getElementById('cartContent');
-      const subtitle = document.getElementById('cartSubtitle');
-
-      if (cart.length === 0) {
-        if (subtitle) subtitle.textContent = 'Keranjang kamu masih kosong';
-        content.innerHTML = `
-          <div class="empty-cart">
-            <div class="empty-cart__icon"><i class="fas fa-shopping-bag"></i></div>
-            <h2>Keranjang Kosong</h2>
-            <p>Belum ada produk di keranjang belanjamu. Yuk mulai belanja!</p>
-            <a href="index.html" class="btn btn--primary btn--lg">
-              <i class="fas fa-arrow-left"></i> Mulai Belanja
-            </a>
-          </div>
-        `;
-        return;
-      }
-
-      const count = getCartCount();
-      if (subtitle) subtitle.textContent = `${count} item di keranjang`;
-
-      // Render items
-      let itemsHtml = '';
-      cart.forEach((item, index) => {
-        const product = products.find(p => p.id === item.id);
-        if (!product) return;
-
-        itemsHtml += `
-          <div class="cart-item" style="animation-delay: ${index * 0.08}s">
-            <div class="cart-item__img">
-              <a href="detail.html?id=${product.id}">
-                <img src="${product.image}" alt="${product.name}" loading="lazy">
-              </a>
-            </div>
-            <div class="cart-item__info">
-              <span class="cart-item__category">${product.category}</span>
-              <h3 class="cart-item__name"><a href="detail.html?id=${product.id}">${product.name}</a></h3>
-              <span class="cart-item__price">${formatPrice(product.price)}</span>
-            </div>
-            <div class="cart-item__actions">
-              <div class="qty-control">
-                <button onclick="handleQtyChange(${product.id}, ${item.qty - 1})" ${item.qty <= 1 ? 'disabled' : ''}>
-                  <i class="fas fa-minus"></i>
-                </button>
-                <span>${item.qty}</span>
-                <button onclick="handleQtyChange(${product.id}, ${item.qty + 1})" ${item.qty >= product.stock ? 'disabled' : ''}>
-                  <i class="fas fa-plus"></i>
-                </button>
-              </div>
-              <button class="cart-item__remove" onclick="handleRemove(${product.id})">
-                <i class="fas fa-trash-alt"></i> Hapus
-              </button>
-            </div>
-          </div>
-        `;
-      });
-
-      // Summary
-      const subtotal = getCartTotal();
-      const shipping = subtotal >= 500000 ? 0 : 15000;
-      const total = subtotal + shipping;
-
-      const summaryHtml = `
-        <div class="cart-summary">
-          <h3>Ringkasan Pesanan</h3>
-          <div class="cart-summary__row cart-summary__row--subtotal">
-            <span>Subtotal</span>
-            <span>${formatPrice(subtotal)}</span>
-          </div>
-          <div class="cart-summary__row cart-summary__row--shipping ${shipping === 0 ? 'free' : ''}">
-            <span>Ongkos Kirim</span>
-            <span>${shipping === 0 ? 'GRATIS' : formatPrice(shipping)}</span>
-          </div>
-          <div class="cart-summary__row cart-summary__row--total">
-            <span>Total</span>
-            <span>${formatPrice(total)}</span>
-          </div>
-          <a href="checkout.html" class="btn btn--primary btn--full btn--lg">
-            <i class="fas fa-lock"></i> Checkout
-          </a>
-          <p class="cart-summary__note">Gratis ongkir untuk pembelian di atas Rp 500.000</p>
-        </div>
-      `;
-
-      content.innerHTML = `
-        <div class="cart-layout">
-          <div class="cart-items">${itemsHtml}</div>
-          ${summaryHtml}
-        </div>
-      `;
-    }
-
-    function handleQtyChange(productId, newQty) {
-      updateQty(productId, newQty);
-      renderCartPage();
-    }
-
-    function handleRemove(productId) {
-      const product = products.find(p => p.id === productId);
-      removeFromCart(productId);
-      showToast(`${product ? product.name : 'Produk'} dihapus dari keranjang`, 'info');
-      renderCartPage();
-    }
-
-    document.addEventListener('DOMContentLoaded', renderCartPage);
-
-    // Scroll to top
     const scrollTopBtn = document.getElementById('scrollTop');
     window.addEventListener('scroll', () => {
       scrollTopBtn.classList.toggle('visible', window.scrollY > 400);
     });
     scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-    // Mobile menu
     const hamburger = document.getElementById('hamburger');
     const navLinks = document.getElementById('navLinks');
     const mobileOverlay = document.getElementById('mobileOverlay');

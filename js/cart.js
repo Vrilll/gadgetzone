@@ -1,5 +1,3 @@
-
-
 const CART_KEY = 'gadgetzone_cart';
 
 // Ambil cart dari localStorage

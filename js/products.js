@@ -1,7 +1,3 @@
-// ═══════════════════════════════════════════
-// Render Produk + Logika Filter + Search
-// ═══════════════════════════════════════════
-
 const categories = ['semua', 'smartphones', 'laptops', 'audio', 'wearables', 'gaming'];
 const categoryLabels = {
   semua: 'Semua',
